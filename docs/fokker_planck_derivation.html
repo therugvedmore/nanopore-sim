@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fokker-Planck Derivation — Nanopore Dwell Time</title>
+<style>
+  :root {
+    --bg: #08090F; --panel: #0D1020; --accent: #00D4B8;
+    --red: #FF5040; --yellow: #FFD200; --blue: #3080FF;
+    --text: #C8D8E8; --muted: #607080; --border: #1E2840;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Georgia', serif;
+         line-height: 1.8; padding: 40px 0; }
+  .page { max-width: 820px; margin: 0 auto; padding: 0 30px; }
+  h1 { font-size: 2rem; color: var(--accent); text-align: center; margin-bottom: 6px; }
+  .subtitle { text-align: center; color: var(--muted); font-style: italic;
+              font-size: 1rem; margin-bottom: 40px; }
+  h2 { font-size: 1.3rem; color: var(--accent); border-bottom: 1px solid var(--border);
+       padding-bottom: 6px; margin: 36px 0 14px; }
+  h3 { font-size: 1.1rem; color: #80B8D0; margin: 24px 0 10px; }
+  p { margin-bottom: 14px; }
+  .eq-block {
+    background: var(--panel); border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0; padding: 16px 24px; margin: 20px 0;
+    font-family: 'Courier New', monospace; font-size: 1.05rem; color: #E8F4FF;
+    overflow-x: auto; line-height: 2.2;
+  }
+  .eq-block .label { color: var(--muted); font-size: 0.85rem; display: block;
+                     margin-bottom: 4px; }
+  .highlight { color: var(--accent); font-weight: bold; }
+  .red { color: var(--red); }
+  .yellow { color: var(--yellow); }
+  .blue { color: var(--blue); }
+  .box { background: #0A1525; border: 1px solid var(--border); border-radius: 10px;
+         padding: 20px 24px; margin: 24px 0; }
+  .box.result { border-color: var(--accent); }
+  .box.note { border-color: var(--yellow); }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  th { background: var(--panel); color: var(--accent); padding: 10px 14px;
+       text-align: left; font-family: monospace; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+  tr:hover td { background: #0D1530; }
+  footer { text-align: center; color: var(--muted); margin-top: 60px;
+           font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 20px; }
+  @media print { body { background: white; color: #111; }
+                 .eq-block { background: #f4f6fa; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Fokker-Planck Derivation</h1>
+<p class="subtitle">First-Passage Time &amp; Dwell-Time Distribution for Nanopore Translocation</p>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§1. Physical Setup</h2>
+
+<p>We reduce the <em>N</em>-bead translocation problem to an effective <strong>1-D reaction coordinate</strong> — the number of monomers that have passed through the pore, denoted <span class="highlight">s ∈ [0, N]</span>.</p>
+
+<p>The polymer experiences two competing forces along <em>s</em>:</p>
+<ul style="margin-left:24px; margin-bottom:14px;">
+  <li><strong>Drift</strong> — electrophoretic force from the applied voltage: <span class="highlight">μ = q·V / (γ·L)</span></li>
+  <li><strong>Diffusion</strong> — thermal fluctuations: <span class="highlight">D = kT / γ</span></li>
+</ul>
+
+<p>This maps exactly onto a <strong>biased random walk</strong> (Smoluchowski / overdamped Langevin) on the interval [0, N], with absorbing boundaries at s = 0 (return to cis) and s = N (complete translocation).</p>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§2. The Fokker-Planck Equation</h2>
+
+<p>Let <em>P(s, t)</em> be the probability density of finding the reaction coordinate at position <em>s</em> at time <em>t</em>. The Fokker-Planck (Smoluchowski) equation is:</p>
+
+<div class="eq-block">
+  <span class="label">Fokker-Planck Equation</span>
+  ∂P/∂t = −μ ∂P/∂s + D ∂²P/∂s²
+</div>
+
+<p>With boundary conditions:</p>
+<div class="eq-block">
+  P(0, t) = 0   [absorbing: escape to cis]<br>
+  P(N, t) = 0   [absorbing: complete translocation]<br>
+  P(s, 0) = δ(s − s₀)   [start at s₀, typically s₀ ≈ 1]
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§3. First-Passage Time via the Adjoint Operator</h2>
+
+<p>The mean first-passage time (MFPT) to reach s = N starting from s₀ satisfies the <strong>backward Fokker-Planck (Kolmogorov backward) equation</strong>:</p>
+
+<div class="eq-block">
+  <span class="label">Backward Equation for MFPT T(s₀)</span>
+  μ dT/ds₀ + D d²T/ds₀² = −1
+</div>
+
+<h3>3.1 Solution by integrating factor</h3>
+<p>Define the Péclet number <span class="highlight">Pe = μN/D = qVN / (kT)</span>. The general solution is:</p>
+
+<div class="eq-block">
+  <span class="label">MFPT from position s₀</span>
+  T(s₀) = (N/μ) · [1 − exp(−Pe·s₀/N)] / [1 − exp(−Pe)]<br>
+         − s₀/μ
+</div>
+
+<p>For the physically relevant case <strong>s₀ → 0⁺</strong> (just entered pore):</p>
+
+<div class="eq-block">
+  <span class="label">MFPT for full translocation (Pe ≫ 1, voltage-driven)</span>
+  ⟨t_d⟩ ≈ N/μ = N·γ·L / (q·V)
+</div>
+
+<div class="box result">
+  <strong>Key insight:</strong> Mean dwell time scales as <span class="highlight">⟨t_d⟩ ∝ N/V</span> — longer chains take longer, higher voltage makes it faster. This is directly observable in the simulator by scanning the Voltage slider.
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§4. Full Dwell-Time Distribution</h2>
+
+<h3>4.1 Inverse Gaussian (Wald) Distribution</h3>
+<p>The complete first-passage time distribution for a 1-D drift-diffusion process on [0, L] with drift velocity <em>μ</em> and diffusion coefficient <em>D</em> is the <strong>Inverse Gaussian</strong>:</p>
+
+<div class="eq-block">
+  <span class="label">Inverse Gaussian (exact, reflecting boundary at 0)</span>
+  p(t_d) = (L / √(4πD)) · t_d^(−3/2) · exp[−(L − μ t_d)² / (4D t_d)]
+</div>
+
+<p>Parameters: mean <span class="highlight">⟨t_d⟩ = L/μ</span>, variance <span class="highlight">σ²(t_d) = L·D/μ³</span></p>
+
+<h3>4.2 High-Voltage Limit: Poisson / Exponential Tail</h3>
+<p>When <strong>Pe = μL/D ≫ 1</strong> (drift dominates diffusion), the inverse Gaussian has a sharp peak near t_d = L/μ and an exponential tail:</p>
+
+<div class="eq-block">
+  <span class="label">Exponential approximation (Pe ≫ 1)</span>
+  p(t_d) ≈ λ · exp(−λ t_d),   λ = μ/L = qV/(γL²)
+</div>
+
+<p>This is why the dwell-time histogram in the analysis script can be fit with an exponential — the simulator runs in a moderate-to-high Péclet regime.</p>
+
+<h3>4.3 Low-Voltage / Diffusion Limit</h3>
+<p>When <strong>Pe ≪ 1</strong>, translocation is diffusion-dominated:</p>
+
+<div class="eq-block">
+  <span class="label">Diffusion-dominated MFPT (Pe → 0)</span>
+  ⟨t_d⟩ ≈ L² / (2D) = γL² / (2kT)
+</div>
+
+<div class="box note">
+  <strong>Simulator tip:</strong> Set Voltage → 0 and increase Temperature → 3.0. Observe how the polymer occasionally threads and retracts, consistent with a diffusion-dominated first-passage process with many failures before successful translocation.
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§5. Segmented Pore Correction</h2>
+
+<p>The real pore is not homogeneous — the effective friction varies along the pore axis. We model this as a <strong>position-dependent diffusion coefficient</strong>:</p>
+
+<div class="eq-block">
+  <span class="label">Spatially varying friction</span>
+  γ(z) = γ₀ · [1 + (γ_max/γ₀ − 1) · exp(−2z²/L_p²)]
+</div>
+
+<p>The corrected MFPT with spatially varying D(z) = kT/γ(z) follows from the Langer-Kramers formula:</p>
+
+<div class="eq-block">
+  <span class="label">Effective MFPT with position-dependent friction</span>
+  ⟨t_d⟩ = ∫₀ᴺ ds/D(s) · exp[−βF(s)] · ∫ₛᴺ ds' exp[+βF(s')]
+</div>
+
+<p>where <em>F(s)</em> is the free-energy profile (dominated by the electrostatic term <em>−qVs/N</em>). The net effect: the tightest region of the pore acts as a <strong>bottleneck</strong>, increasing mean dwell time by a factor of order γ_max/γ₀.</p>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§6. Noise &amp; Signal-to-Noise Ratio</h2>
+
+<p>The current noise power spectral density at frequency <em>f</em> has contributions from:</p>
+
+<table>
+  <tr><th>Noise Source</th><th>PSD S(f)</th><th>Origin</th></tr>
+  <tr><td>Thermal (Johnson)</td><td>4kT/R</td><td>Fluctuation-dissipation</td></tr>
+  <tr><td>Shot noise</td><td>2qI</td><td>Discrete charge carriers</td></tr>
+  <tr><td>1/f (flicker)</td><td>A·I² / f</td><td>Membrane defects</td></tr>
+</table>
+
+<p>The rms noise in bandwidth <em>B</em>:</p>
+
+<div class="eq-block">
+  σ_I ≈ √(4kT·B/R)   →   SNR = ΔI/σ_I ∝ ΔI / √(kT·B)
+</div>
+
+<div class="box result">
+  <strong>Engineering implication:</strong> SNR ∝ 1/√T and 1/√B. Cool the device and use a narrower bandwidth filter to maximise base resolution — at the cost of slower capture rate (which scales as exp(−ΔG‡/kT)).
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§7. Parameter Summary</h2>
+
+<table>
+  <tr><th>Symbol</th><th>Meaning</th><th>Simulator Control</th><th>Typical Value</th></tr>
+  <tr><td>γ</td><td>Friction coefficient</td><td>Viscosity slider</td><td>2.5 (arb)</td></tr>
+  <tr><td>kT</td><td>Thermal energy</td><td>Temperature slider</td><td>1.2 (arb)</td></tr>
+  <tr><td>V</td><td>Applied voltage</td><td>Voltage slider</td><td>0.6 (arb)</td></tr>
+  <tr><td>N</td><td>Chain length</td><td>Hardcoded</td><td>50 beads</td></tr>
+  <tr><td>D = kT/γ</td><td>Diffusion coefficient</td><td>—</td><td>0.48 (arb)</td></tr>
+  <tr><td>Pe = μN/D</td><td>Péclet number</td><td>—</td><td>~10–30</td></tr>
+  <tr><td>⟨t_d⟩</td><td>Mean dwell time</td><td>Observe in sim</td><td>20–80 τ</td></tr>
+</table>
+
+<!-- ══════════════════════════════════════ -->
+<h2>§8. Further Reading</h2>
+
+<p>1. <strong>Muthukumar, M.</strong> (2011). <em>Polymer Translocation</em>. CRC Press. — The definitive textbook; Chapters 4–6 cover Fokker-Planck approaches in detail.</p>
+<p>2. <strong>Zwanzig, R.</strong> (2001). <em>Nonequilibrium Statistical Mechanics</em>. Oxford University Press.</p>
+<p>3. <strong>Redner, S.</strong> (2001). <em>A Guide to First-Passage Processes</em>. Cambridge.</p>
+<p>4. <strong>Dekker, C.</strong> (2007). Solid-state nanopores. <em>Nature Nanotechnology</em> 2, 209–215.</p>
+<p>5. <strong>Luan, B. &amp; Aksimentiev, A.</strong> (2008). Electro-osmotic screening of the DNA charge in a nanopore. <em>Phys. Rev. E</em> 78, 021912.</p>
+
+<footer>
+  Nanopore Sequencing Simulator — Physics Documentation<br>
+  Generated with ❤️ and ∂P/∂t
+</footer>
+
+</div>
+</body>
+</html>
